@@ -1,101 +1,309 @@
-// script.js — handles navigation, theme toggle, contact form (EmailJS), and smooth scroll
+
+// ==========================================
+// MURUGAPERUMAL R - PORTFOLIO JAVASCRIPT
+// ==========================================
+
 document.addEventListener("DOMContentLoaded", () => {
 
-  /* ========== MOBILE NAV ========== */
-  const mobileToggle = document.getElementById("mobileToggle");
-  const nav = document.querySelector(".nav");
-  mobileToggle.addEventListener("click", () => {
-    nav.classList.toggle("show");
-  });
-
-  /* ========== SMOOTH SCROLL ========== */
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const id = link.getAttribute("href").slice(1);
-      const section = document.getElementById(id);
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
-      }
-      nav.classList.remove("show");
-    });
-  });
-
-  /* ========== ACTIVE NAV LINK ON SCROLL ========== */
-  const sections = document.querySelectorAll("section");
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const id = entry.target.getAttribute("id");
-      if (entry.isIntersecting) {
-        document.querySelectorAll(".nav a").forEach(a => a.classList.remove("active"));
-        const activeLink = document.querySelector(`.nav a[href="#${id}"]`);
-        if (activeLink) activeLink.classList.add("active");
-      }
-    });
-  }, { threshold: 0.4 });
-
-  sections.forEach(section => observer.observe(section));
-
-  /* ========== YEAR FOOTER ========== */
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  /* ========== DARK/LIGHT THEME ========== */
+  // ELEMENTS
+  const header = document.getElementById("header");
+  const navigation = document.getElementById("navigation");
+  const menuToggle = document.getElementById("menuToggle");
   const themeToggle = document.getElementById("themeToggle");
-  const body = document.body;
+  const backToTop = document.getElementById("backToTop");
 
-  themeToggle.addEventListener("click", () => {
-    body.classList.toggle("dark");
-    themeToggle.textContent = body.classList.contains("dark") ? "☀️" : "🌙";
-    localStorage.setItem("theme", body.classList.contains("dark") ? "dark" : "light");
+  // CURRENT YEAR
+  document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+
+  // MOBILE NAVIGATION
+  menuToggle.addEventListener("click", () => {
+
+    const isOpen = navigation.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+    menuToggle.innerHTML = isOpen
+      ? '<i class="fa-solid fa-xmark"></i>'
+      : '<i class="fa-solid fa-bars"></i>';
+
   });
 
-  // Load saved theme
-  if (localStorage.getItem("theme") === "dark") {
-    body.classList.add("dark");
-    themeToggle.textContent = "☀️";
+  // CLOSE MENU AFTER CLICK
+  document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+      navigation.classList.remove("open");
+
+      menuToggle.setAttribute("aria-expanded", "false");
+
+      menuToggle.innerHTML =
+        '<i class="fa-solid fa-bars"></i>';
+
+    });
+
+  });
+
+  // DARK / LIGHT THEME
+  const savedTheme = localStorage.getItem("portfolio-theme");
+
+  if (savedTheme === "light") {
+    document.body.classList.add("light-theme");
   }
 
-  /* ========== PROJECT CARD CLICK OPEN LINK ========== */
-  window.openLink = function (url) {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  function updateThemeIcon() {
 
-  /* ========== EMAILJS CONTACT FORM ========== */
-  // Initialize EmailJS with your actual public key
-  emailjs.init("91le3rla__bFtTwMt");
+    const isLight =
+      document.body.classList.contains("light-theme");
 
-  const contactForm = document.getElementById("contactForm");
-  if (contactForm) {
-    contactForm.addEventListener("submit", function (e) {
-      e.preventDefault();
+    themeToggle.innerHTML = isLight
+      ? '<i class="fa-solid fa-moon"></i>'
+      : '<i class="fa-solid fa-sun"></i>';
 
-      const name = document.getElementById("name").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const message = document.getElementById("message").value.trim();
+  }
 
-      if (!name || !email || !message) {
-        alert("⚠️ Please fill out all fields before submitting.");
+  updateThemeIcon();
+
+  themeToggle.addEventListener("click", () => {
+
+    document.body.classList.toggle("light-theme");
+
+    const theme = document.body.classList.contains("light-theme")
+      ? "light"
+      : "dark";
+
+    localStorage.setItem("portfolio-theme", theme);
+
+    updateThemeIcon();
+
+  });
+
+  // HEADER SCROLL EFFECT
+  function handleScroll() {
+
+    const scrollPosition = window.scrollY;
+
+    header.classList.toggle("scrolled", scrollPosition > 40);
+
+    backToTop.classList.toggle("show", scrollPosition > 400);
+
+  }
+
+  window.addEventListener("scroll", handleScroll, {
+    passive: true
+  });
+
+  handleScroll();
+
+  // BACK TO TOP
+  backToTop.addEventListener("click", () => {
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  });
+
+  // TYPING ANIMATION
+  const typingText = document.getElementById("typingText");
+
+  const roles = [
+    "Frontend Developer",
+    "Python Full Stack Developer",
+    "Web Application Developer",
+    "AI & Full Stack Enthusiast"
+  ];
+
+  let roleIndex = 0;
+  let characterIndex = 0;
+  let deleting = false;
+
+  function typeEffect() {
+
+    const currentRole = roles[roleIndex];
+
+    if (!deleting) {
+
+      typingText.textContent =
+        currentRole.substring(0, characterIndex + 1);
+
+      characterIndex++;
+
+      if (characterIndex === currentRole.length) {
+
+        deleting = true;
+
+        setTimeout(typeEffect, 1500);
+
         return;
       }
 
-      const params = {
-        from_name: name,
-        from_email: email,
-        message: message
-      };
+    } else {
 
-      // Use your confirmed EmailJS Service and Template IDs
-      emailjs.send("service_5p39fxf", "template_0kbukz6", params)
-        .then(response => {
-          console.log("SUCCESS!", response.status, response.text);
-          alert("✅ Message sent successfully! Thank you for reaching out.");
-          contactForm.reset();
-        })
-        .catch(err => {
-          console.error("FAILED...", err);
-          alert("❌ Something went wrong. Please try again later.");
-        });
-    });
+      typingText.textContent =
+        currentRole.substring(0, characterIndex - 1);
+
+      characterIndex--;
+
+      if (characterIndex === 0) {
+
+        deleting = false;
+
+        roleIndex = (roleIndex + 1) % roles.length;
+
+      }
+
+    }
+
+    setTimeout(typeEffect, deleting ? 45 : 85);
+
   }
+
+  typeEffect();
+
+  // SCROLL REVEAL ANIMATION
+  const revealElements = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+
+    const observer = new IntersectionObserver(
+      (entries, observerInstance) => {
+
+        entries.forEach(entry => {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+
+            observerInstance.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+      {
+        threshold: 0.12
+      }
+    );
+
+    revealElements.forEach(element => {
+      observer.observe(element);
+    });
+
+  } else {
+
+    revealElements.forEach(element => {
+      element.classList.add("visible");
+    });
+
+  }
+
+  // ACTIVE NAVIGATION
+  const sections = document.querySelectorAll("main section[id]");
+
+  const navLinks = document.querySelectorAll(".nav-link");
+
+  if ("IntersectionObserver" in window) {
+
+    const sectionObserver = new IntersectionObserver(
+      entries => {
+
+        entries.forEach(entry => {
+
+          if (entry.isIntersecting) {
+
+            const currentId = entry.target.id;
+
+            navLinks.forEach(link => {
+
+              link.classList.toggle(
+                "active",
+                link.getAttribute("href") === `#${currentId}`
+              );
+
+            });
+
+          }
+
+        });
+
+      },
+      {
+        rootMargin: "-30% 0px -60% 0px"
+      }
+    );
+
+    sections.forEach(section => {
+      sectionObserver.observe(section);
+    });
+
+  }
+
+  // CONTACT FORM
+  const contactForm = document.getElementById("contactForm");
+
+  contactForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+
+    const email = document.getElementById("email").value.trim();
+
+    const subject = document.getElementById("subject").value.trim();
+
+    const message = document.getElementById("message").value.trim();
+
+    if (!name || !email || !subject || !message) {
+
+      alert("Please complete all the fields.");
+
+      return;
+
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+
+      alert("Please enter a valid email address.");
+
+      return;
+
+    }
+
+    const recipient = "murugaperumal715@gmail.com";
+
+    const emailSubject = encodeURIComponent(subject);
+
+    const emailBody = encodeURIComponent(
+      `Hello Murugaperumal,\n\n` +
+      `Name: ${name}\n` +
+      `Email: ${email}\n\n` +
+      `Message:\n${message}`
+    );
+
+    const mailtoLink =
+      `mailto:${recipient}?subject=${emailSubject}&body=${emailBody}`;
+
+    window.location.href = mailtoLink;
+
+  });
+
+  // PROFILE IMAGE FALLBACK
+  const profileImage = document.querySelector(".profile-image");
+
+  profileImage.addEventListener("error", () => {
+
+    profileImage.alt = "Profile image unavailable";
+
+    console.error(
+      "Profile image not found. Check assets/profile.webp"
+    );
+
+  });
+
 });
